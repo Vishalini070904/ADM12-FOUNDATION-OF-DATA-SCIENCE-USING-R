@@ -1,0 +1,185 @@
+# Experiment 7: Logistic Regression - Classification and Model Validation
+> 
+> # Step 1: Create Dataset
+> Hours <- c(1,2,3,4,5,6,7,8,9,10,2,4,5,6,3, .... [TRUNCATED] 
+
+> Attend <- c(50,55,60,72,58,65,80,75,85,90,78,62,70,82,55,68,88,92,65,60,74,80,60,95)
+
+> Pass <- c(0,0,0,0,0,1,1,1,1,1,0,0,1,0,0,0,1,1,0,0,1,1,0,1)
+
+> d <- data.frame(Hours, Attend, Pass)
+
+> cat("Original Dataset:\n")
+Original Dataset:
+
+> print(d)
+   Hours Attend Pass
+1      1     50    0
+2      2     55    0
+3      3     60    0
+4      4     72    0
+5      5     58    0
+6      6     65    1
+7      7     80    1
+8      8     75    1
+9      9     85    1
+10    10     90    1
+11     2     78    0
+12     4     62    0
+13     5     70    1
+14     6     82    0
+15     3     55    0
+16     7     68    0
+17     8     88    1
+18     9     92    1
+19     1     65    0
+20     5     60    0
+21     6     74    1
+22     4     80    1
+23     7     60    0
+24    10     95    1
+
+> # Step 2: Train and Test Split
+> test_rows <- c(2, 5, 9, 12, 17, 22)
+
+> train <- d[-test_rows, ]
+
+> test <- d[test_rows, ]
+
+> # Step 3: Logistic Regression Model
+> model <- glm(Pass ~ Hours + Attend,
++              data = train,
++              family = binomial)
+
+> cat("\nCoefficients:\n")
+
+Coefficients:
+
+> print(round(coef(model), 4))
+(Intercept)       Hours      Attend 
+   -10.8791      0.7343      0.0898 
+
+> # Step 4: Odds Ratios
+> cat("\nOdds Ratios:\n")
+
+Odds Ratios:
+
+> print(round(exp(coef(model)), 4))
+(Intercept)       Hours      Attend 
+     0.0000      2.0841      1.0940 
+
+> # Step 5: Predicted Probabilities and Classes
+> prob <- predict(model, test, type = "response")
+
+> pred <- ifelse(prob >= 0.5, 1, 0)
+
+> cat("\nTest Set Probabilities and Predictions:\n")
+
+Test Set Probabilities and Predictions:
+
+> print(data.frame(
++   Hours = test$Hours,
++   Attend = test$Attend,
++   Prob = round(prob, 3),
++   Predicted = pred,
++   Actual = test$Pass
++ ))
+   Hours Attend  Prob Predicted Actual
+2      2     55 0.011         0      0
+5      5     58 0.120         0      0
+9      9     85 0.967         1      1
+12     4     62 0.085         0      0
+17     8     88 0.948         1      1
+22     4     80 0.320         0      1
+
+> # Step 6: Confusion Matrix
+> cm <- table(
++   Actual = factor(test$Pass, levels = 0:1),
++   Predicted = factor(pred, levels = 0:1)
++ )
+
+> cat("\nConfusion Matrix:\n")
+
+Confusion Matrix:
+
+> print(cm)
+      Predicted
+Actual 0 1
+     0 3 0
+     1 1 2
+
+> # Step 7: Evaluation Metrics
+> TP <- cm[2,2]
+
+> TN <- cm[1,1]
+
+> FP <- cm[1,2]
+
+> FN <- cm[2,1]
+
+> cat("\nAccuracy:",
++     round((TP + TN) / sum(cm), 3), "\n")
+
+Accuracy: 0.833 
+
+> cat("Precision:",
++     round(TP / (TP + FP), 3), "\n")
+Precision: 1 
+
+> cat("Recall:",
++     round(TP / (TP + FN), 3), "\n")
+Recall: 0.667 
+
+> # Step 8: AUC Calculation
+> auc <- function(y, p) {
++   pos <- p[y == 1]
++   neg <- p[y == 0]
++   
++   mean(outer(pos, neg, ">") +
++          0.5 *  .... [TRUNCATED] 
+
+> cat("AUC (Test):",
++     round(auc(test$Pass, prob), 3), "\n")
+AUC (Test): 1 
+
+> # Step 9: Prediction for New Student
+> new <- data.frame(Hours = 6, Attend = 70)
+
+> cat("\nProbability of Passing:\n")
+
+Probability of Passing:
+
+> print(round(
++   predict(model, new, type = "response"), 3
++ ))
+    1 
+0.454 
+
+> # Step 10: ROC Curve using Training Data
+> 
+> p_tr <- fitted(model)
+
+> th <- sort(unique(c(0, p_tr, 1)),
++            decreasing = TRUE)
+
+> tpr <- sapply(th, function(t) {
++   mean(p_tr[train$Pass == 1] >= t)
++ })
+
+> fpr <- sapply(th, function(t) {
++   mean(p_tr[train$Pass == 0] >= t)
++ })
+
+> # Step 11: Display ROC Curve in Plots Tab
+> 
+> graphics.off()
+
+> plot(fpr, tpr,
++      type = "l",
++      lwd = 2,
++      col = "blue",
++      xlab = "False Positive Rate",
++      ylab = "True Positive Rate",
++    .... [TRUNCATED] 
+
+> abline(0, 1, lty = 2, col = "red")
