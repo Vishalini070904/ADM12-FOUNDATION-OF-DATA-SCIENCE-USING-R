@@ -1,0 +1,61 @@
+
+> # Load Iris dataset
+> data(iris)
+
+> # Select measurements
+> measurements <- iris[, 1:4]
+
+> names(measurements) <- c(
++   "Sepal length",
++   "Sepal width",
++   "Petal length",
++   "Petal width"
++ )
+
+> # Species information
+> species <- iris$Species
+
+> # Colours and symbols
+> colours <- c("#0072B2", "#D55E00", "#00805C")
+
+> symbols <- c(16, 17, 15)
+
+> group <- as.integer(species)
+
+> # Function to draw scatterplot matrix
+> draw_matrix <- function() {
++   
++   pairs(
++     measurements,
++     col = colours[group],
++     pch = symb .... [TRUNCATED] 
+
+> # Display in RStudio Plots tab
+> draw_matrix()
+
+> # Save image
+> png(
++   "exp18_iris_matrix.png",
++   width = 7,
++   height = 6,
++   units = "in",
++   res = 300
++ )
+
+> draw_matrix()
+
+> dev.off()
+RStudioGD 
+        2 
+
+> # Pearson correlation
+> cat("\nPearson Correlations (All 150 Flowers)\n")
+
+Pearson Correlations (All 150 Flowers)
+
+> print(round(cor(measurements), 3))
+             Sepal length Sepal width Petal length Petal width
+Sepal length        1.000      -0.118        0.872       0.818
+Sepal width        -0.118       1.000       -0.428      -0.366
+Petal length        0.872      -0.428        1.000       0.963
+Petal width         0.818      -0.366        0.963       1.000
