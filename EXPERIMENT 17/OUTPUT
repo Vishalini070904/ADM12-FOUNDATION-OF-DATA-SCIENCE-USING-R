@@ -1,0 +1,42 @@
+# Load dataset
+> cars <- mtcars
+
+> # Image filename
+> image_file <- "exp17_weight_mileage.png"
+
+> # Function to draw scatter plot
+> draw_scatter <- function() {
++   
++   par(mar = c(4.5, 4.6, 2.8, 1), las = 1)
++   
++   plot(
++     cars$wt,
++      .... [TRUNCATED] 
+
+> # Display graph in RStudio Plots tab
+> draw_scatter()
+
+> # Save graph as PNG
+> png(
++   image_file,
++   width = 7,
++   height = 4,
++   units = "in",
++   res = 300
++ )
+
+> draw_scatter()
+
+> dev.off()
+RStudioGD 
+        2 
+
+> # Display output
+> cat("Cars plotted:", nrow(cars), "\n")
+Cars plotted: 32 
+
+> cat("PNG saved:", file.exists(image_file), "\n")
+PNG saved: TRUE 
+
+> cat("File:", image_file, "\n")
+File: exp17_weight_mileage.png 
